@@ -1,10 +1,24 @@
-# Satiq — SatQuery AI
+<div align="center">
 
-> **Zero-synthetic, fail-closed, 8-node LangGraph** execution engine powered strictly by **Ollama `qwen3.5:9b`** and real **PyTorch vision shims**. No mocks, no dummy bbox/confidence, no Groq fallback.
+# Satiq
 
-Chat-based geospatial QA over single-image, cross-modal Optical+SAR, and bi-temporal analysis. Deterministic input gate → Ollama tool-calling (10 tools) → 4 real capability shims → post-processing confidence & evidence grounding → streaming composer with auditable trace.
+**Ask satellite imagery a question. See where the answer came from.**
 
-**Current state:** `Ollama qwen3.5:9b` only (`LLM_PROVIDER=local`), 8-node minimal graph (was 14), 4 pluggable shims under `models/model1..4` (do not edit inference scripts), single-GPU `VRAM_SEMAPHORE(2)` + `asyncio.to_thread`, 45s budget. See `docs/complete_system.mmd` / `orchestrator/graph/workflow_detailed.mmd` for live architecture.
+Satiq is a local, agentic geospatial QA stack: optical, SAR and bi-temporal imagery go in; grounded answers, bounding boxes, change analysis and an auditable trace come out.
+
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](orchestrator/requirements.txt)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](orchestrator)
+[![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C?style=flat-square)](orchestrator)
+[![Ollama](https://img.shields.io/badge/LLM-Ollama_qwen3.5%3A9b-000000?style=flat-square)](orchestrator)
+[![PyTorch](https://img.shields.io/badge/Vision-PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](models)
+
+[Inputs](#1-input-configurations) · [Architecture](#2-architecture--8-node-minimal) · [Tech stack](#6-tech-stack) · [Evaluation](#9-evaluation) · [Quick start](#quick-start--first-run-dev-friend-no-prior-run)
+
+</div>
+
+> **No checkpoint, no answer.** If a vision model isn't linked, Satiq returns `MODEL_NOT_LINKED`. It doesn't invent a bbox, a confidence score or a fallback provider.
+
+It runs an 8-node LangGraph orchestrator on Ollama `qwen3.5:9b`, with four real PyTorch vision shims behind it (GeoChat-7B, GroundingDINO Swin-T, Prithvi + Vicuna, CROMA), a Node gateway and a React/MapLibre front end. The seams are left visible on purpose: routing, model failures, timings and evidence are written to an execution trace you can inspect.
 
 ---
 
